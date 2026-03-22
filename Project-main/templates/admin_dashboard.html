@@ -1,0 +1,463 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<div class="container mt-4 pt-3">
+
+    <!-- Header Section -->
+    <div class="dashboard-header mb-5">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="dashboard-title fw-bold">Admin Dashboard</h1>
+                <p class="dashboard-subtitle">Monitor and manage your application</p>
+            </div>
+            <div class="d-flex align-items-center">
+                <div class="admin-badge">
+                    <i class="fas fa-shield-alt me-2"></i>Super Admin
+                </div>
+                <div class="notification-bell ms-3">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-dot"></span>
+                </div>
+            </div>
+        </div>
+        <div class="header-border"></div>
+    </div>
+
+    <!-- Stats Cards Row 1 -->
+    <div class="row mb-4">
+        <!-- Total Complaints -->
+        <div class="col-md-3">
+            <div class="stat-card card-pulse">
+                <div class="stat-top">
+                    <p class="stat-label">Total Reports</p>
+                    <div class="stat-icon bg-blue"><i class="fas fa-file-invoice"></i></div>
+                </div>
+                <h2 class="stat-value text-blue">{{ total_complaints }}</h2>
+                <div class="stat-meta">
+                    <span class="trend-up"><i class="fas fa-caret-up"></i> +4.2%</span>
+                    <span>since yesterday</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Solving Rate -->
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <p class="stat-label">AI Solving Rate</p>
+                    <div class="stat-icon bg-purple"><i class="fas fa-robot"></i></div>
+                </div>
+                <h2 class="stat-value text-purple">{{ resolving_rate }}%</h2>
+                <div class="stat-meta">
+                    <span class="trend-up"><i class="fas fa-caret-up"></i> +1.5%</span>
+                    <span>efficiency gain</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Avg Response Time -->
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <p class="stat-label">AI Latency</p>
+                    <div class="stat-icon bg-green"><i class="fas fa-bolt"></i></div>
+                </div>
+                <h2 class="stat-value text-green">0.8s</h2>
+                <div class="stat-meta">
+                    <span class="text-secondary"><i class="fas fa-check"></i> Optimized</span>
+                    <span>model cached</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Users -->
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <p class="stat-label">Registered Citizens</p>
+                    <div class="stat-icon bg-orange"><i class="fas fa-users"></i></div>
+                </div>
+                <h2 class="stat-value text-orange">{{ total_users }}</h2>
+                <div class="stat-meta">
+                    <span class="trend-up"><i class="fas fa-caret-up"></i> +2.1%</span>
+                    <span>new users</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-5 g-4">
+        <!-- Left Column: Chart -->
+        <div class="col-lg-8">
+            <div class="dashboard-section section-glass h-100">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="section-title-sm">AI Detection & Activity</h5>
+                    <div class="dropdown">
+                        <button class="btn btn-light btn-sm dropdown-toggle" type="button"
+                            data-bs-toggle="dropdown">Last 7 Days</button>
+                    </div>
+                </div>
+                <div style="height: 300px;">
+                    <canvas id="aiAnalyticsChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Recent Activity Feed -->
+        <div class="col-lg-4">
+            <div class="dashboard-section section-glass h-100">
+                <h5 class="section-title-sm mb-4">Recent Feedback Feed</h5>
+                <div class="activity-feed">
+                    {% for item in recent_activity %}
+                    <div class="activity-item">
+                        <div
+                            class="activity-status-marker {{ 'status-resolved' if item.status == 'resolved' else ('status-progress' if item.status == 'in_progress' else 'status-pending') }}">
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="activity-title">{{ item.title | truncate(25) }}</h6>
+                            <p class="activity-meta">By {{ item.user_email }} • {{ item.created_at | time_ago if
+                                item.created_at else 'just now' }}</p>
+                        </div>
+                        <span
+                            class="badge {{ 'bg-success-subtle text-success' if item.status == 'resolved' else ('bg-info-subtle text-info' if item.status == 'in_progress' else 'bg-warning-subtle text-warning') }}">
+                            {{ item.status | capitalize }}
+                        </span>
+                    </div>
+                    {% else %}
+                    <p class="text-center text-muted py-4">No recent activity found.</p>
+                    {% endfor %}
+                </div>
+                <a href="{{ url_for('admin_complaints') }}" class="btn btn-outline-primary btn-sm w-100 mt-4">View All
+                    Complaints</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-5">
+        <div class="col-12 mb-4">
+            <h3 class="section-title py-1">Management Hub</h3>
+        </div>
+
+        <div class="col-md-4">
+            <a href="{{ url_for('admin_complaints') }}" class="mod-action-card bg-mesh-blue">
+                <div class="mod-action-icon"><i class="fas fa-tools"></i></div>
+                <h5>Analyze Complaints</h5>
+                <p>Verify AI detections and manually override resolutions.</p>
+            </a>
+        </div>
+
+        <div class="col-md-4">
+            <a href="{{ url_for('admin_users') }}" class="mod-action-card bg-mesh-green">
+                <div class="mod-action-icon"><i class="fas fa-users-cog"></i></div>
+                <h5>Citizen Access</h5>
+                <p>Audit registered accounts, permissions, and session history.</p>
+            </a>
+        </div>
+
+        <div class="col-md-4">
+            <a href="{{ url_for('admin_chat_list') }}" class="mod-action-card bg-mesh-purple">
+                <div class="mod-action-icon"><i class="fas fa-comment-dots"></i></div>
+                <h5>Engagement Desk</h5>
+                <p>Direct communication with citizens over encrypted channels.</p>
+            </a>
+        </div>
+    </div>
+
+
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+    /* --- Dashboard Core --- */
+    body {
+        background: #f0f2f5 !important;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .dashboard-section {
+        background: white;
+        border-radius: 24px;
+        padding: 24px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+        border: 1px solid rgba(0, 0, 0, 0.03);
+    }
+
+    .section-glass {
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(10px);
+    }
+
+    /* Stat Cards */
+    .stat-card {
+        background: white;
+        border-radius: 20px;
+        padding: 20px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+        transition: all 0.3s cubic-bezier(.34, 1.56, .64, 1);
+        border: 1px solid rgba(0, 0, 0, 0.02);
+        height: 100%;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    .stat-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    .stat-label {
+        font-size: 0.82rem;
+        color: #64748b;
+        font-weight: 600;
+        text-transform: uppercase;
+        margin: 0;
+    }
+
+    .stat-value {
+        font-size: 2.2rem;
+        font-weight: 700;
+        margin: 0;
+        line-height: 1;
+    }
+
+    .stat-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+    }
+
+    .stat-meta {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.75rem;
+        color: #94a3b8;
+        margin-top: 10px;
+    }
+
+    /* Colors */
+    .bg-blue {
+        background: rgba(37, 99, 235, 0.1);
+        color: #2563eb;
+    }
+
+    .bg-purple {
+        background: rgba(124, 58, 237, 0.1);
+        color: #7c3aed;
+    }
+
+    .bg-green {
+        background: rgba(16, 185, 129, 0.1);
+        color: #10b981;
+    }
+
+    .bg-orange {
+        background: rgba(245, 158, 11, 0.1);
+        color: #f59e0b;
+    }
+
+    .text-blue {
+        color: #2563eb;
+    }
+
+    .text-purple {
+        color: #7c3aed;
+    }
+
+    .text-green {
+        color: #10b981;
+    }
+
+    .text-orange {
+        color: #f59e0b;
+    }
+
+    /* Activity Feed */
+    .activity-feed {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        min-height: 200px;
+    }
+
+    .activity-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        border-radius: 14px;
+        transition: background 0.2s;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .activity-item:last-child {
+        border-bottom: none;
+    }
+
+    .activity-item:hover {
+        background: rgba(0, 0, 0, 0.02);
+    }
+
+    .activity-status-marker {
+        width: 4px;
+        height: 32px;
+        border-radius: 4px;
+        flex-shrink: 0;
+    }
+
+    .status-resolved {
+        background: #10b981;
+    }
+
+    .status-progress {
+        background: #3b82f6;
+    }
+
+    .status-pending {
+        background: #f59e0b;
+    }
+
+    .activity-title {
+        font-size: 0.9rem;
+        font-weight: 600;
+        margin: 0;
+        color: #1e293b;
+    }
+
+    .activity-meta {
+        font-size: 0.72rem;
+        color: #64748b;
+        margin: 0;
+    }
+
+    /* Modern Action Cards */
+    .mod-action-card {
+        display: block;
+        padding: 28px;
+        border-radius: 20px;
+        color: white !important;
+        text-decoration: none !important;
+        transition: all 0.3s;
+        position: relative;
+        overflow: hidden;
+        height: 100%;
+        border: none;
+    }
+
+    .mod-action-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+    }
+
+    .mod-action-icon {
+        font-size: 1.8rem;
+        margin-bottom: 20px;
+        background: rgba(255, 255, 255, 0.2);
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+    }
+
+    .mod-action-card h5 {
+        font-weight: 700;
+        font-size: 1.2rem;
+        margin-bottom: 8px;
+    }
+
+    .mod-action-card p {
+        font-size: 0.85rem;
+        opacity: 0.9;
+        margin: 0;
+    }
+
+    /* Meshes */
+    .bg-mesh-blue {
+        background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+    }
+
+    .bg-mesh-purple {
+        background: linear-gradient(135deg, #7c3aed 0%, #9333ea 100%);
+    }
+
+    .bg-mesh-green {
+        background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    }
+
+    .section-title-sm {
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: #1e293b;
+    }
+
+    .trend-up {
+        color: #10b981;
+        font-weight: 700;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const chartEl = document.getElementById('aiAnalyticsChart');
+        if (!chartEl) return;
+
+        const ctx = chartEl.getContext('2d');
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    label: 'AI Auto-Detections',
+                    data: [12, 19, 15, 25, 22, 10, 8],
+                    borderColor: '#7c3aed',
+                    backgroundColor: 'rgba(124, 58, 237, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    borderWidth: 3,
+                    pointRadius: 4,
+                    pointBackgroundColor: '#fff',
+                    pointBorderWidth: 2
+                }, {
+                    label: 'Manual Resolutions',
+                    data: [2, 3, 1, 4, 2, 0, 1],
+                    borderColor: '#2563eb',
+                    borderDash: [5, 5],
+                    fill: false,
+                    tension: 0.4,
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'top', labels: { usePointStyle: true, font: { family: 'Poppins', size: 11 } } }
+                },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+                    x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+                }
+            }
+        });
+    });
+</script>
+
+{% endblock %}

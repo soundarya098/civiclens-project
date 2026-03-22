@@ -1,0 +1,1559 @@
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ title or "GovAI Tracker - Citizen Issue Detection System" }}</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-light: #3b82f6;
+            --secondary: #7c3aed;
+            --accent: #ec4899;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1f2937;
+            --gray-900: #111827;
+            --gray-800: #1f2937;
+            --gray-700: #374151;
+            --gray-600: #4b5563;
+            --gray-500: #6b7280;
+            --gray-400: #9ca3af;
+            --gray-300: #d1d5db;
+            --gray-200: #e5e7eb;
+            --gray-100: #f3f4f6;
+            --gray-50: #f9fafb;
+            --white: #ffffff;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            --transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-base: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-slow: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            color: var(--gray-800);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 400px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            clip-path: polygon(0 0, 100% 0, 100% 50%, 0 100%);
+            z-index: -1;
+            opacity: 0.03;
+        }
+
+        /* ===== PROFESSIONAL NAVBAR ===== */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(229, 231, 235, 0.5);
+            padding: 1rem 0;
+            transition: var(--transition-base);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .navbar.scrolled {
+            box-shadow: var(--shadow-md);
+            padding: 0.75rem 0;
+        }
+
+        .navbar-brand {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            position: relative;
+            padding-left: 2.5rem;
+        }
+
+        .navbar-brand::before {
+            content: '🤖';
+            position: absolute;
+            left: 0;
+            font-size: 1.25rem;
+        }
+
+        .navbar-brand span {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--gray-600);
+            display: block;
+            margin-top: 0.125rem;
+        }
+
+        .nav-link {
+            font-weight: 500;
+            color: var(--gray-700) !important;
+            padding: 0.5rem 1rem !important;
+            margin: 0 0.25rem;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition-fast);
+        }
+
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            transition: var(--transition-base);
+            opacity: 0.1;
+            z-index: -1;
+        }
+
+        .nav-link:hover::before {
+            left: 0;
+        }
+
+        .nav-link:hover {
+            color: var(--primary) !important;
+            transform: translateY(-2px);
+        }
+
+        .nav-link.active {
+            color: var(--primary) !important;
+            background: rgba(37, 99, 235, 0.08);
+        }
+
+        /* Dropdown Menu */
+        .dropdown-menu {
+            border: none;
+            border-radius: 12px;
+            padding: 0.5rem;
+            box-shadow: var(--shadow-xl);
+            border: 1px solid var(--gray-200);
+            animation: dropdownSlide 0.3s ease forwards;
+            transform-origin: top;
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+
+        @keyframes dropdownSlide {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .dropdown-item {
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-weight: 500;
+            color: var(--gray-700);
+            transition: var(--transition-fast);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .dropdown-item:hover {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        /* ===== HEROIC BUTTONS ===== */
+        .btn {
+            font-weight: 500;
+            padding: 0.75rem 1.75rem;
+            border-radius: 10px;
+            border: none;
+            transition: var(--transition-base);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+        }
+
+        .btn-outline-primary {
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            background: transparent;
+        }
+
+        .btn-outline-primary:hover {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border-color: transparent;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.2);
+        }
+
+        /* ===== ELEGANT CARDS ===== */
+        .card {
+            border: none;
+            border-radius: 16px;
+            overflow: hidden;
+            background: var(--white);
+            box-shadow: var(--shadow-md);
+            transition: var(--transition-base);
+            position: relative;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+        }
+
+        .card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        /* ===== MODERN BADGES ===== */
+        .badge {
+            font-weight: 500;
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        }
+
+        /* ===== ANIMATIONS ===== */
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse-subtle {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.2);
+            }
+
+            50% {
+                box-shadow: 0 0 0 10px rgba(37, 99, 235, 0);
+            }
+        }
+
+        .pulse-subtle {
+            animation: pulse-subtle 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -1000px 0;
+            }
+
+            100% {
+                background-position: 1000px 0;
+            }
+        }
+
+        .shimmer {
+            background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.2) 50%, transparent 100%);
+            background-size: 1000px 100%;
+            animation: shimmer 2s infinite linear;
+        }
+
+        /* ===== HOVER EFFECTS ===== */
+        .hover-lift {
+            transition: var(--transition-base);
+        }
+
+        .hover-lift:hover {
+            transform: translateY(-4px);
+        }
+
+        .hover-scale {
+            transition: var(--transition-base);
+        }
+
+        .hover-scale:hover {
+            transform: scale(1.02);
+        }
+
+        .hover-glow {
+            transition: var(--transition-base);
+        }
+
+        .hover-glow:hover {
+            box-shadow: 0 0 20px rgba(37, 99, 235, 0.15);
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .content {
+            min-height: calc(100vh - 200px);
+            padding-top: 6rem;
+        }
+
+        /* ===== PROFESSIONAL FOOTER ===== */
+        footer {
+            background: var(--gray-900);
+            color: var(--gray-300);
+            padding: 3rem 0 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        }
+
+        .footer-logo {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+
+        .social-links a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--gray-400);
+            transition: var(--transition-fast);
+            margin-right: 0.5rem;
+        }
+
+        .social-links a:hover {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        /* ===== UTILITY CLASSES ===== */
+        .text-gradient {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .bg-gradient {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* ===== RESPONSIVE DESIGN ===== */
+        @media (max-width: 768px) {
+            .navbar-brand {
+                font-size: 1.25rem;
+            }
+
+            .content {
+                padding-top: 5rem;
+            }
+
+            .card {
+                border-radius: 12px;
+            }
+
+            .btn {
+                padding: 0.625rem 1.5rem;
+            }
+        }
+
+        .loading-dots {
+            display: inline-flex;
+            gap: 4px;
+        }
+
+        .loading-dots span {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--primary);
+            animation: loadingDot 1.4s infinite ease-in-out both;
+        }
+
+        .loading-dots span:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+
+        .loading-dots span:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+
+        @keyframes loadingDot {
+
+            0%,
+            80%,
+            100% {
+                transform: scale(0);
+            }
+
+            40% {
+                transform: scale(1);
+            }
+        }
+
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--gray-100);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--secondary) 100%);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top py-3" id="mainNavbar">
+        <div class="container">
+
+            <!-- Brand -->
+            <a class="navbar-brand" href="{{ url_for('index') }}">
+                GovAI Tracker
+                <span class="d-none d-md-inline">Citizen Issue Detection System</span>
+            </a>
+
+            <!-- Toggle -->
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarContent">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- Menu -->
+            <div class="collapse navbar-collapse" id="navbarContent">
+                <ul class="navbar-nav ms-auto align-items-center">
+
+                    <!-- ================= GUEST ================= -->
+                    {% if not session.get('email') %}
+
+                    <li class="nav-item">
+                        <a class="nav-link hover-lift" href="{{ url_for('index') }}">
+                            <i class="bi bi-house-door me-1"></i> Home
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link hover-lift" href="{{ url_for('login') }}">
+                            <i class="bi bi-box-arrow-in-right me-1"></i> Login
+                        </a>
+                    </li>
+
+                    <li class="nav-item ms-2">
+                        <a class="btn btn-primary" href="{{ url_for('register') }}">
+                            <i class="bi bi-person-plus me-2"></i> Register
+                        </a>
+                    </li>
+
+
+                    <!-- ================= LOGGED IN ================= -->
+                    {% else %}
+
+                    <!-- Home -->
+                    <li class="nav-item">
+                        <a class="nav-link hover-lift" href="{{ url_for('index') }}">
+                            <i class="bi bi-house-door me-1"></i> Home
+                        </a>
+                    </li>
+
+                    <!-- ================= ADMIN MENU ================= -->
+                    {% if session.get('role') == 'admin' %}
+
+                    <li class="nav-item">
+                        <a class="nav-link hover-lift" href="{{ url_for('admin_dashboard') }}">
+                            <i class="bi bi-speedometer2 me-1"></i> Dashboard
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link hover-lift" href="{{ url_for('admin_chat_list') }}">
+                            <i class="bi bi-chat-left-text me-1"></i> Chats
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link hover-lift" href="{{ url_for('admin_users') }}">
+                            <i class="bi bi-people me-1"></i> Users
+                        </a>
+                    </li>
+
+
+                    <!-- ================= USER MENU ================= -->
+                    {% else %}
+
+                    <li class="nav-item">
+                        <a class="nav-link hover-lift" href="{{ url_for('complaint') }}">
+                            <i class="bi bi-exclamation-circle me-1"></i> Report
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link hover-lift" href="{{ url_for('user_chat') }}">
+                            <i class="bi bi-chat-dots me-1"></i> Chat
+                        </a>
+                    </li>
+
+                    {% endif %}
+
+
+                    <!-- ================= PROFILE DROPDOWN ================= -->
+                    <li class="nav-item dropdown ms-2">
+
+                        <a class="nav-link dropdown-toggle d-flex align-items-center" href="#"
+                            data-bs-toggle="dropdown">
+
+                            <div class="bg-gradient text-white rounded-circle
+                                    d-flex align-items-center justify-content-center me-2"
+                                style="width:36px;height:36px;">
+                                {{ session.get('name','U')[0]|upper }}
+                            </div>
+
+                            <span class="d-none d-md-inline">
+                                {{ session.get('name','User') }}
+                            </span>
+                        </a>
+
+
+                        <ul class="dropdown-menu dropdown-menu-end shadow">
+
+                            <li>
+                                <a class="dropdown-item" href="{{ url_for('profile') }}">
+                                    <i class="bi bi-person me-2"></i> Profile
+                                </a>
+                            </li>
+
+                            {% if session.get('role') == 'user' %}
+                            <li>
+                                <a class="dropdown-item" href="{{ url_for('my_complaints') }}">
+                                    <i class="bi bi-file-text me-2"></i> My Reports
+                                </a>
+                            </li>
+                            {% endif %}
+
+
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item text-danger" href="{{ url_for('logout') }}">
+                                    <i class="bi bi-box-arrow-right me-2"></i> Logout
+                                </a>
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+                    {% endif %}
+
+                </ul>
+            </div>
+
+        </div>
+    </nav>
+
+
+    <!-- Main Content -->
+    <main class="content">
+        <div class="container">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flashed-messages mb-4">
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show border-0 shadow-sm" role="alert"
+                    data-aos="fade-down">
+                    <div class="d-flex align-items-center">
+                        {% if category == 'success' %}
+                        <i class="bi bi-check-circle-fill text-success fs-4 me-3"></i>
+                        {% elif category == 'danger' %}
+                        <i class="bi bi-exclamation-triangle-fill text-danger fs-4 me-3"></i>
+                        {% elif category == 'warning' %}
+                        <i class="bi bi-exclamation-circle-fill text-warning fs-4 me-3"></i>
+                        {% else %}
+                        <i class="bi bi-info-circle-fill text-primary fs-4 me-3"></i>
+                        {% endif %}
+                        <div class="fw-medium">{{ message }}</div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            {% block content %}
+            {% endblock %}
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-5">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-6 col-md-6">
+                    <div class="footer-logo">GovAI Tracker</div>
+                    <p class="mb-3 text-gray-400">Empowering citizens with AI-driven issue detection and transparent
+                        governance tracking for better communities.</p>
+                    <div class="social-links">
+                        <a href="#" class="hover-lift"><i class="bi bi-twitter"></i></a>
+                        <a href="#" class="hover-lift"><i class="bi bi-facebook"></i></a>
+                        <a href="#" class="hover-lift"><i class="bi bi-linkedin"></i></a>
+                        <a href="#" class="hover-lift"><i class="bi bi-github"></i></a>
+                    </div>
+                </div>
+
+                <div class="col-lg-2 col-md-6">
+                    <h6 class="text-white fw-bold mb-3">Quick Links</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="{{ url_for('index') }}"
+                                class="text-gray-400 text-decoration-none hover-lift d-inline-block">Home</a></li>
+                        <li class="mb-2"><a href="#"
+                                class="text-gray-400 text-decoration-none hover-lift d-inline-block">About</a></li>
+                        <li class="mb-2"><a href="#"
+                                class="text-gray-400 text-decoration-none hover-lift d-inline-block">Features</a></li>
+                        <li class="mb-2">
+                            <div id="google_translate_element"></div>
+                        </li>
+
+
+                    </ul>
+                </div>
+
+                <div class="col-lg-4 col-md-6">
+                    <h6 class="text-white fw-bold mb-3">Contact</h6>
+                    <ul class="list-unstyled text-gray-400">
+                        <li class="mb-2 d-flex align-items-center">
+                            <i class="bi bi-envelope me-2"></i>
+                            <span>support@govai.com</span>
+                        </li>
+                        <li class="mb-2 d-flex align-items-center">
+                            <i class="bi bi-telephone me-2"></i>
+                            <span>+91 98765 43210</span>
+                        </li>
+                        <li class="d-flex align-items-center">
+                            <i class="bi bi-geo-alt me-2"></i>
+                            <span>Mangalore, India</span>
+                        </li>
+                    </ul>
+                </div>
+
+
+            </div>
+
+            <hr class="my-4 border-gray-700">
+
+            <div class="row">
+                <div class="col-md-12 text-center">
+                    <p class="mb-0 text-gray-400">
+                        &copy; {{ current_year }} AI-Driven Civic Issue Reporting and Governance Communication Platform
+                        . All rights reserved.
+
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Socket.IO -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.js"></script>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- AOS Animation -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+    <script>
+        // Initialize AOS animations
+        AOS.init({
+            duration: 800,
+            once: true,
+            offset: 100
+        });
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', function () {
+            const navbar = document.getElementById('mainNavbar');
+            if (window.scrollY > 20) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Add hover effects to all interactive elements
+        document.addEventListener('DOMContentLoaded', function () {
+            // Add hover effects to cards
+            const cards = document.querySelectorAll('.card');
+            cards.forEach(card => {
+                card.classList.add('hover-scale', 'hover-glow');
+            });
+
+            // Add ripple effect to buttons
+            const buttons = document.querySelectorAll('.btn');
+            buttons.forEach(btn => {
+                btn.addEventListener('click', function (e) {
+                    const ripple = document.createElement('span');
+                    const rect = this.getBoundingClientRect();
+                    const size = Math.max(rect.width, rect.height);
+                    const x = e.clientX - rect.left - size / 2;
+                    const y = e.clientY - rect.top - size / 2;
+
+                    ripple.style.cssText = `
+                        position: absolute;
+                        border-radius: 50%;
+                        background: rgba(255, 255, 255, 0.4);
+                        width: ${size}px;
+                        height: ${size}px;
+                        top: ${y}px;
+                        left: ${x}px;
+                        transform: scale(0);
+                        animation: rippleEffect 0.6s linear;
+                    `;
+
+                    this.style.position = 'relative';
+                    this.style.overflow = 'hidden';
+                    this.appendChild(ripple);
+
+                    setTimeout(() => ripple.remove(), 600);
+                });
+            });
+
+            // Auto-dismiss alerts
+            setTimeout(() => {
+                const alerts = document.querySelectorAll('.alert');
+                alerts.forEach(alert => {
+                    const bsAlert = bootstrap.Alert.getOrCreateInstance(alert);
+                    setTimeout(() => bsAlert.close(), 5000);
+                });
+            }, 1000);
+
+            // Add loading animation to forms
+            const forms = document.querySelectorAll('form');
+            forms.forEach(form => {
+                form.addEventListener('submit', function (e) {
+                    const submitBtn = this.querySelector('button[type="submit"]');
+                    if (submitBtn) {
+                        submitBtn.innerHTML = '<span class="loading-dots"><span></span><span></span><span></span></span>';
+                        submitBtn.disabled = true;
+                    }
+                });
+            });
+        });
+
+        // Ripple animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes rippleEffect {
+                to {
+                    transform: scale(4);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+    <style>
+        iframe[id*=":1.container"],
+        iframe[id*=":2.container"],
+        .goog-te-banner-frame,
+        #goog-gt-tt,
+        .goog-te-balloon-frame,
+        #google_translate_element img {
+            display: none !important;
+            visibility: hidden !important;
+        }
+
+
+        body {
+            top: 0px !important;
+            position: static !important;
+        }
+
+
+        html {
+            margin-top: 0px !important;
+        }
+
+
+        #google_translate_element {
+            display: block;
+            margin-top: 10px;
+        }
+
+        .goog-te-gadget-simple {
+            background-color: rgba(80, 11, 240, 0.968) !important;
+            border: 1px solid rgba(20, 20, 174, 0.2) !important;
+            padding: 5px 10px !important;
+            border-radius: 5px !important;
+            color: #ccc !important;
+        }
+
+        .goog-te-menu-value span:first-child {
+            color: #fff !important;
+            /* Footer-la white text nalla irukum */
+        }
+
+        .goog-te-gadget-icon,
+        .goog-te-menu-value span:nth-child(3) {
+            display: none !important;
+        }
+    </style>
+    <script type="text/javascript">
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'en',
+                includedLanguages: 'en,hi,kn,ta',
+                layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+                autoDisplay: false
+            }, 'google_translate_element');
+        }
+
+        // Indha script browser-ah force panni top-ku kondu varum
+        function hideGoogleBanner() {
+            // Hide iframe
+            var googleIframe = document.getElementsByClassName('goog-te-banner-frame')[0];
+            if (googleIframe) {
+                googleIframe.style.display = 'none';
+            }
+            // Reset body position
+            document.body.style.top = '0px';
+            document.documentElement.style.marginTop = '0px';
+        }
+
+        // Check every 500ms
+        setInterval(hideGoogleBanner, 500);
+    </script>
+    <script type="text/javascript"
+        src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+    <script type="text/javascript"
+        src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+
+    <!-- ============================================================ -->
+    <!-- GovAI CHATBOT WIDGET -->
+    <!-- ============================================================ -->
+    <style>
+        /* --- Launcher Button --- */
+        #govai-launcher {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            width: 62px;
+            height: 62px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            box-shadow: 0 8px 32px rgba(37, 99, 235, 0.45);
+            transition: transform 0.3s cubic-bezier(.34, 1.56, .64, 1), box-shadow 0.3s;
+        }
+
+        #govai-launcher:hover {
+            transform: scale(1.12) translateY(-3px);
+            box-shadow: 0 14px 40px rgba(37, 99, 235, 0.55);
+        }
+
+        #govai-launcher svg {
+            transition: transform 0.35s;
+        }
+
+        #govai-launcher.open svg.icon-chat {
+            display: none;
+        }
+
+        #govai-launcher.open svg.icon-close {
+            display: block !important;
+        }
+
+        /* Pulse ring */
+        #govai-launcher::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 3px solid rgba(37, 99, 235, 0.5);
+            animation: govai-pulse 2.2s ease-out infinite;
+        }
+
+        @keyframes govai-pulse {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(1.7);
+                opacity: 0;
+            }
+        }
+
+        /* Notification dot */
+        #govai-notif {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 14px;
+            height: 14px;
+            background: #10b981;
+            border-radius: 50%;
+            border: 2px solid white;
+            animation: govai-blink 2s infinite;
+        }
+
+        @keyframes govai-blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.4;
+            }
+        }
+
+        /* --- Chat Window --- */
+        #govai-window {
+            position: fixed;
+            bottom: 104px;
+            right: 28px;
+            width: 380px;
+            max-height: 560px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(18px);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(37, 99, 235, 0.1);
+            z-index: 9998;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transform: scale(0.85) translateY(30px);
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 0.35s cubic-bezier(.34, 1.56, .64, 1), opacity 0.3s ease;
+            transform-origin: bottom right;
+        }
+
+        #govai-window.visible {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        /* Header */
+        .govai-header {
+            background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+            padding: 16px 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .govai-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .govai-header-info {
+            flex: 1;
+        }
+
+        .govai-header-info h6 {
+            margin: 0;
+            color: white;
+            font-weight: 700;
+            font-size: 0.95rem;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .govai-status {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.72rem;
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        .govai-status-dot {
+            width: 7px;
+            height: 7px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: govai-blink 2s infinite;
+        }
+
+        .govai-clear-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 0.72rem;
+            padding: 5px 10px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .govai-clear-btn:hover {
+            background: rgba(255, 255, 255, 0.28);
+        }
+
+        /* Messages area */
+        #govai-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            scroll-behavior: smooth;
+        }
+
+        #govai-messages::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        #govai-messages::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            border-radius: 4px;
+        }
+
+        /* Bubbles */
+        .govai-bubble {
+            max-width: 82%;
+            padding: 10px 14px;
+            border-radius: 16px;
+            font-size: 0.875rem;
+            line-height: 1.55;
+            animation: govai-pop 0.3s cubic-bezier(.34, 1.56, .64, 1);
+        }
+
+        @keyframes govai-pop {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .govai-bubble.bot {
+            background: linear-gradient(135deg, #f0f4ff 0%, #f5f3ff 100%);
+            color: #1f2937;
+            border-bottom-left-radius: 4px;
+            align-self: flex-start;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.08);
+        }
+
+        .govai-bubble.user {
+            background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+            color: white;
+            border-bottom-right-radius: 4px;
+            align-self: flex-end;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .govai-bubble-row {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .govai-bubble-row.user {
+            align-items: flex-end;
+        }
+
+        .govai-bubble-row.bot {
+            align-items: flex-start;
+        }
+
+        .govai-time {
+            font-size: 0.65rem;
+            color: #9ca3af;
+            margin-top: 3px;
+            padding: 0 4px;
+        }
+
+        /* Typing indicator */
+        #govai-typing {
+            display: none;
+            align-items: center;
+            gap: 5px;
+            padding: 10px 14px;
+            background: linear-gradient(135deg, #f0f4ff, #f5f3ff);
+            border-radius: 16px;
+            border-bottom-left-radius: 4px;
+            width: fit-content;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.08);
+        }
+
+        #govai-typing.active {
+            display: flex;
+        }
+
+        .govai-dot {
+            width: 7px;
+            height: 7px;
+            background: #7c3aed;
+            border-radius: 50%;
+            animation: govai-bounce 1.2s ease infinite;
+        }
+
+        .govai-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .govai-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes govai-bounce {
+
+            0%,
+            60%,
+            100% {
+                transform: translateY(0);
+            }
+
+            30% {
+                transform: translateY(-8px);
+            }
+        }
+
+        /* Suggestions */
+        #govai-suggestions {
+            padding: 0 14px 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .govai-chip {
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.08), rgba(124, 58, 237, 0.08));
+            border: 1px solid rgba(37, 99, 235, 0.2);
+            color: #2563eb;
+            font-size: 0.72rem;
+            padding: 5px 11px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .govai-chip:hover {
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            color: white;
+            border-color: transparent;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+
+        /* Input area */
+        .govai-input-area {
+            padding: 12px 14px;
+            border-top: 1px solid rgba(37, 99, 235, 0.08);
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+            flex-shrink: 0;
+            background: white;
+        }
+
+        #govai-input {
+            flex: 1;
+            border: 1.5px solid rgba(37, 99, 235, 0.2);
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 0.875rem;
+            outline: none;
+            resize: none;
+            max-height: 90px;
+            font-family: 'Inter', sans-serif;
+            line-height: 1.5;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            color: #1f2937;
+        }
+
+        #govai-input:focus {
+            border-color: #7c3aed;
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+        }
+
+        #govai-input::placeholder {
+            color: #9ca3af;
+        }
+
+        #govai-send {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            border: none;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            flex-shrink: 0;
+        }
+
+        #govai-send:hover {
+            transform: scale(1.1) translateY(-2px);
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+        }
+
+        #govai-send:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Mobile responsive */
+        @media (max-width: 480px) {
+            #govai-window {
+                width: calc(100vw - 20px);
+                right: 10px;
+                bottom: 90px;
+            }
+
+            #govai-launcher {
+                bottom: 16px;
+                right: 16px;
+            }
+        }
+    </style>
+
+    <!-- Launcher button -->
+    <button id="govai-launcher" aria-label="Open AI Assistant">
+        <span id="govai-notif"></span>
+        <!-- Chat icon -->
+        <svg class="icon-chat" width="26" height="26" fill="none" viewBox="0 0 24 24" stroke="white" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round"
+                d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+        </svg>
+        <!-- Close icon (hidden by default) -->
+        <svg class="icon-close" style="display:none" width="24" height="24" fill="none" viewBox="0 0 24 24"
+            stroke="white" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+    </button>
+
+    <!-- Chat window -->
+    <div id="govai-window" role="dialog" aria-label="GovAI Assistant Chat">
+        <!-- Header -->
+        <div class="govai-header">
+            <div class="govai-avatar">🤖</div>
+            <div class="govai-header-info">
+                <h6>GovAI Assistant</h6>
+                <div class="govai-status">
+                    <div class="govai-status-dot"></div>
+                    Powered by Gemini AI • Online
+                </div>
+            </div>
+            <button class="govai-clear-btn" id="govai-clear" title="Clear chat">
+                ↺ Clear
+            </button>
+        </div>
+
+        <!-- Messages -->
+        <div id="govai-messages">
+            <!-- Welcome message injected by JS -->
+        </div>
+
+        <!-- Typing indicator -->
+        <div style="padding: 0 16px 4px;">
+            <div id="govai-typing">
+                <div class="govai-dot"></div>
+                <div class="govai-dot"></div>
+                <div class="govai-dot"></div>
+            </div>
+        </div>
+
+        <!-- Quick suggestions -->
+        <div id="govai-suggestions">
+            <button class="govai-chip" data-msg="How do I file a complaint?">📋 File complaint</button>
+            <button class="govai-chip" data-msg="How does AI detection work?">🤖 AI detection</button>
+            <button class="govai-chip" data-msg="What issues can I report?">🚨 Reportable issues</button>
+            <button class="govai-chip" data-msg="How do I track my complaint status?">📍 Track status</button>
+        </div>
+
+        <!-- Input -->
+        <div class="govai-input-area">
+            <textarea id="govai-input" placeholder="Ask me anything about GovAI..." rows="1"></textarea>
+            <button id="govai-send" aria-label="Send message">
+                <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const launcher = document.getElementById('govai-launcher');
+            const chatWin = document.getElementById('govai-window');
+            const messagesEl = document.getElementById('govai-messages');
+            const inputEl = document.getElementById('govai-input');
+            const sendBtn = document.getElementById('govai-send');
+            const typingEl = document.getElementById('govai-typing');
+            const clearBtn = document.getElementById('govai-clear');
+            const notifDot = document.getElementById('govai-notif');
+            const chips = document.querySelectorAll('.govai-chip');
+
+            let history = [];  // [{role:'user'|'bot', text:'...'}]
+            let isOpen = false;
+
+            /* ---- helpers ---- */
+            function nowTime() {
+                return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            }
+
+            function renderBold(text) {
+                // Convert **bold** to <strong>
+                return text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                    .replace(/\n/g, '<br>');
+            }
+
+            function addBubble(role, text) {
+                const row = document.createElement('div');
+                row.className = `govai-bubble-row ${role}`;
+
+                const bubble = document.createElement('div');
+                bubble.className = `govai-bubble ${role}`;
+                bubble.innerHTML = renderBold(text);
+
+                const time = document.createElement('div');
+                time.className = 'govai-time';
+                time.textContent = nowTime();
+
+                row.appendChild(bubble);
+                row.appendChild(time);
+                messagesEl.appendChild(row);
+                messagesEl.scrollTop = messagesEl.scrollHeight;
+            }
+
+            function showWelcome() {
+                messagesEl.innerHTML = '';
+                addBubble('bot', '👋 Hi there! I\'m **GovAI Assistant**, your AI helper for the GovAI Tracker platform.\n\nI can help you file complaints, understand AI detection, track issue statuses, and more. How can I assist you today?');
+            }
+
+            /* ---- toggle ---- */
+            launcher.addEventListener('click', () => {
+                isOpen = !isOpen;
+                chatWin.classList.toggle('visible', isOpen);
+                launcher.classList.toggle('open', isOpen);
+                notifDot.style.display = isOpen ? 'none' : '';
+                if (isOpen) {
+                    if (messagesEl.children.length === 0) showWelcome();
+                    setTimeout(() => inputEl.focus(), 350);
+                }
+            });
+
+            /* ---- clear ---- */
+            clearBtn.addEventListener('click', () => {
+                history = [];
+                showWelcome();
+            });
+
+            /* ---- send message ---- */
+            async function sendMessage(text) {
+                text = text.trim();
+                if (!text || sendBtn.disabled) return;
+
+                addBubble('user', text);
+                history.push({ role: 'user', text });
+
+                inputEl.value = '';
+                inputEl.style.height = 'auto';
+                sendBtn.disabled = true;
+                typingEl.classList.add('active');
+                messagesEl.scrollTop = messagesEl.scrollHeight;
+
+                try {
+                    const res = await fetch('/api/chatbot', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            message: text,
+                            history: history.slice(-12)
+                        })
+                    });
+                    const data = await res.json();
+                    const reply = data.reply || 'Sorry, I could not get a response.';
+                    typingEl.classList.remove('active');
+                    addBubble('bot', reply);
+                    history.push({ role: 'bot', text: reply, intent: data.intent || 'fallback' });
+                } catch (e) {
+                    typingEl.classList.remove('active');
+                    addBubble('bot', '⚠️ Connection error. Please check your internet and try again.');
+                }
+
+                sendBtn.disabled = false;
+                inputEl.focus();
+            }
+
+            /* ---- send button ---- */
+            sendBtn.addEventListener('click', () => sendMessage(inputEl.value));
+
+            /* ---- enter key (shift+enter = newline) ---- */
+            inputEl.addEventListener('keydown', e => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage(inputEl.value);
+                }
+            });
+
+            /* ---- auto-resize textarea ---- */
+            inputEl.addEventListener('input', function () {
+                this.style.height = 'auto';
+                this.style.height = Math.min(this.scrollHeight, 90) + 'px';
+            });
+
+            /* ---- suggestion chips ---- */
+            chips.forEach(chip => {
+                chip.addEventListener('click', () => {
+                    sendMessage(chip.dataset.msg);
+                });
+            });
+
+            /* ---- show notif dot after 3s to draw attention ---- */
+            setTimeout(() => {
+                if (!isOpen) notifDot.style.display = '';
+            }, 3000);
+        })();
+    </script>
+
+</body>
+
+</html>
