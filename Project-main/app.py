@@ -429,7 +429,7 @@ def time_ago(value):
     if sec < 86400: return f"{int(sec//3600)}h ago"
     return value.strftime("%b %d")
 
-socketio = SocketIO(app, cors_allowed_origins="*", async_mode="eventlet")
+socketio = SocketIO(app, cors_allowed_origins="*", async_mode="threading")
 
 @app.route('/chat')
 def user_chat():
